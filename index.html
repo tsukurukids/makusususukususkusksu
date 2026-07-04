@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+
+<head>
+    <meta charset="UTF-8">
+    <!-- スマホで見やすくするための設定（せってい）だよ -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ママの冷蔵庫レシピサポーター</title>
+    <!-- Google Fonts を読み込んでおしゃれにするよ -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700&family=Zen+Maru+Gothic:wght@400;700;900&display=swap"
+        rel="stylesheet">
+    <!-- CSSという「きれいに着せ替えるためのファイル」を読み込むよ -->
+    <link rel="stylesheet" href="style.css">
+    <!-- PWAの設定ファイル（アプリの情報シート）を読み込むよ -->
+    <link rel="manifest" href="manifest.json">
+    <!-- iOS（iPhoneなど）のスマホでアプリみたいに見せる設定だよ -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="冷蔵庫レシピ">
+</head>
+
+<body>
+    <div id="app">
+        <!-- アプリのタイトル -->
+        <h1>👩‍🍳 ママの冷蔵庫レシピ 🍳</h1>
+        <p class="subtitle">冷蔵庫をパシャッとするだけで食材を記録！</p>
+
+        <!-- 食材を新しく入れるところ -->
+        <section id="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="food-input" placeholder="なにが 冷蔵庫にあるかな？">
+                <button id="camera-button" title="写真を撮って追加">📷</button>
+            </div>
+            <button id="add-button">＋ 追加</button>
+            <input type="file" id="image-input" accept="image/*" capture="environment" style="display: none;">
+        </section>
+
+        <!-- 分析中のオーバーレイ -->
+        <div id="analysis-modal" class="modal">
+            <div class="modal-content">
+                <div class="scanner-container">
+                    <div class="scanner-line"></div>
+                    <img id="preview-image" src="" alt="冷蔵庫の写真">
+                </div>
+                <div class="analysis-status">
+                    <div class="spinner"></div>
+                    <p id="status-text">AIが食材を探しています...</p>
+                </div>
+                <div id="detected-items-container" style="display: none;">
+                    <h3>✨ 見つかった食材</h3>
+                    <div id="detected-list"></div>
+
+                    <!-- クイックレシピ表示用 -->
+                    <div id="quick-recipe-preview" style="display: none;">
+                        <h4 id="quick-recipe-title">🔍 この食材のレシピ</h4>
+                        <div id="quick-recipe-content"></div>
+                    </div>
+
+                    <button id="confirm-detection">これらを冷蔵庫に入れる</button>
+                    <button id="cancel-detection" class="secondary">やりなおす</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 今、冷蔵庫に入っているものを見せるところ -->
+        <section id="stock-area">
+            <h2>🥗 いまある 食材</h2>
+            <ul id="food-list">
+                <!-- ここに、入れた食材がどんどん増えていくよ -->
+            </ul>
+        </section>
+
+        <!-- 冷蔵庫の内容から、作れる料理を教えてくれるところ -->
+        <section id="recipe-area">
+            <div class="recipe-search-container">
+                <input type="text" id="recipe-filter" placeholder="🔍 こだわり検索（例：塩を使わない）">
+            </div>
+
+            <h2 id="quick-recipe-toggle" class="accordion-header"
+                style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>⚡️ すぐできる！時短レシピ</span>
+                    <span class="badge">10分以内</span>
+                    <span id="quick-shuffle"
+                        style="background: #fff; border: 1px solid #eee; border-bottom: 3px solid #ddd; padding: 2px 8px; border-radius: 8px; font-size: 14px; cursor: pointer;"
+                        title="レシピを入れ替える">🔄 つぎへ</span>
+                </div>
+                <span id="quick-toggle-icon" style="font-size: 16px; transition: transform 0.3s;">▼</span>
+            </h2>
+            <div id="quick-recipe-list" class="recipe-grid" style="display: none; margin-top: 15px;">
+                <!-- ここに時短レシピが出るよ -->
+            </div>
+
+            <div class="section-divider"></div>
+
+            <h2 id="dessert-recipe-toggle" class="accordion-header"
+                style="cursor: pointer; display: flex; justify-content: space-between; align-items: center; user-select: none;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span>🍰 おすすめのデザート</span>
+                    <span id="dessert-shuffle"
+                        style="background: #fff; border: 1px solid #eee; border-bottom: 3px solid #ddd; padding: 2px 8px; border-radius: 8px; font-size: 14px; cursor: pointer;"
+                        title="レシピを入れ替える">🔄 つぎへ</span>
+                </div>
+                <span id="dessert-toggle-icon" style="font-size: 16px; transition: transform 0.3s;">▼</span>
+            </h2>
+            <div id="dessert-recipe-list" class="recipe-grid" style="display: none; margin-top: 15px;">
+                <!-- ここにデザートが出るよ -->
+            </div>
+
+            <section id="all-recipes-area">
+                <h2 style="color: #636e72;">✨ 今ある食材で作れるレシピ</h2>
+                <div id="all-recipes-list" class="recipe-grid">
+                    <!-- ここに食材に合ったレシピだけが並ぶよ -->
+                </div>
+            </section>
+        </section>
+    </div>
+
+    <!-- レシピの詳細を見るためのモーダル -->
+    <div id="modal" class="modal">
+        <div class="modal-content recipe-modal-content">
+            <div id="recipe-detail"></div>
+            <button id="close-modal" class="secondary"
+                style="margin-top: 20px; font-weight: bold; background: #eee; border-radius: 12px; padding: 12px 20px; border-bottom: 4px solid #ddd; width: 100%;">✖
+                閉じる</button>
+        </div>
+    </div>
+
+    <!-- JavaScriptという「動きを付けるためのファイル」を最後に読み込むよ -->
+    <script src="script.js"></script>
+</body>
+
+</html>

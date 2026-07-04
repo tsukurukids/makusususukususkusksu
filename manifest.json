@@ -1,0 +1,27 @@
+{
+  "_comment_name": "アプリのなまえを設定しているよ",
+  "name": "ママの冷蔵庫レシピサポーター",
+  "short_name": "冷蔵庫レシピ",
+  "_comment_description": "アプリの説明だよ",
+  "description": "冷蔵庫の食材から作れるレシピを提案するアプリだよ",
+  "_comment_start_url": "アプリを開いたときに最初に表示する画面だよ",
+  "start_url": "./index.html",
+  "_comment_display": "スマホのアプリみたいに全画面で表示する設定だよ",
+  "display": "standalone",
+  "_comment_colors": "アプリの背景やテーマの色だよ",
+  "background_color": "#ffffff",
+  "theme_color": "#ff7675",
+  "_comment_icons": "スマホのホーム画面に置くときのアイコン画像だよ",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
